@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dessa — AI agent for eCommerce</title>
+<meta name="description" content="Dessa resolves returns, pricing, stock, upsells and FAQs inside the systems you already run — and shows the revenue behind every decision.">
+<style>
+/* ---------- Fonts (local, shipped with the page) ---------- */
+@font-face{font-family:'Fraunces';src:url('fonts/Fraunces.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+@font-face{font-family:'Inter';src:url('fonts/Inter.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+
+/* ---------- Tokens (from the Dessa brand system) ---------- */
+:root{
+  --cream:#FBF8F2; --cream-card:#F8F8F7; --cream-alt:#F1F2EE;
+  --navy:#021631; --navy-raised:#041B3A; --ink-blue:#232D42;
+  --forest:#2E4A3C; --sage:#5D7C6C; --sage-light:#AEBDB6;
+  --line:#D9D4C6; --amber:#F6C46C;
+  --ink-60:rgba(2,22,49,.60); --ink-32:rgba(2,22,49,.32); --ink-08:rgba(2,22,49,.08);
+  --light-64:rgba(251,248,242,.64); --light-12:rgba(251,248,242,.12);
+  --radius-card:3.125rem; --radius-sm:.9375rem; --radius-pill:999px;
+  --container:75rem; --gutter:1.5rem; --section-y:9rem;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,'Segoe UI',sans-serif;
+}
+@media (max-width:48rem){:root{--radius-card:1.5rem; --section-y:4.5rem;}}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--navy);font-family:var(--font-body);font-weight:400;line-height:1.6;font-size:1rem;-webkit-font-smoothing:antialiased;}
+
+h1,h2,h3,.fig{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;}
+h1{font-size:clamp(2.75rem,6.5vw,5.5rem);line-height:1.05;}
+h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;}
+h3{font-size:1.375rem;line-height:1.2;}
+p{color:var(--ink-60);}
+strong{font-weight:600;color:inherit;}
+a{color:var(--sage);text-decoration:none;}
+a:hover{color:var(--forest);}
+:focus-visible{outline:2px solid var(--forest);outline-offset:3px;border-radius:4px;}
+
+.container{max-width:var(--container);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+.band-wrap{max-width:90rem;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+.band{border-radius:var(--radius-card);}
+section{padding-top:var(--section-y);padding-bottom:var(--section-y);}
+section.has-band{padding-top:calc(var(--section-y)/2);padding-bottom:calc(var(--section-y)/2);}
+.half-top{padding-top:calc(var(--section-y)/2);}
+.half-bottom{padding-bottom:calc(var(--section-y)/2);}
+
+.eyebrow{font-family:var(--font-body);font-weight:600;font-size:.8125rem;letter-spacing:.09em;text-transform:uppercase;color:var(--sage);margin-bottom:1.25rem;}
+.on-dark .eyebrow{color:var(--sage-light);}
+.on-dark p{color:var(--light-64);}
+.on-dark h2,.on-dark h3,.on-dark .fig{color:var(--cream);}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-block;font-family:var(--font-body);font-weight:600;font-size:1rem;letter-spacing:.0625rem;padding:.75rem 1.5rem;border-radius:var(--radius-pill);border:none;cursor:pointer;transition:background .14s ease;}
+.btn-forest{background:var(--forest);color:var(--cream);}
+.btn-forest:hover{background:#24382E;color:var(--cream);}
+.btn-cream{background:var(--cream);color:var(--navy);}
+.btn-cream:hover{background:#F1EDE4;color:var(--navy);}
+.btn-ghost{background:transparent;border:1px solid currentColor;color:inherit;}
+
+/* ---------- Reveal ---------- */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .4s ease-out,transform .4s ease-out;}
+.reveal.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none;}
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;}
+}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-top:2rem;padding-bottom:3rem;}
+.hero-top{display:flex;align-items:baseline;gap:.875rem;}
+.wordmark{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;font-size:1.75rem;color:var(--navy);}
+.hero-top small{font-size:.875rem;color:var(--ink-60);}
+.hero-main{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center;padding-top:3rem;}
+.hero-copy .sub{font-size:1.25rem;max-width:34rem;margin:1.75rem 0 2.25rem;}
+.hero-visual{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:24rem;}
+.blob{width:min(26rem,80%);aspect-ratio:1071/1024;position:relative;
+  background:url('assets/dynamic-logomark.png') center/contain no-repeat;
+  animation:breathe 18s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:scale(1.05) rotate(-2deg);filter:saturate(.82) brightness(1.1);}
+  50%{transform:scale(.9) rotate(3deg);filter:saturate(1.18) brightness(.93);}
+}
+.blob-label{margin-top:1.75rem;font-size:.875rem;color:var(--ink-60);display:flex;align-items:center;gap:.5rem;}
+.blob-label .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--sage);}
+
+/* ---------- Receipts marquee ---------- */
+.receipts{padding-top:0;}
+.receipts h2{font-size:1rem;font-family:var(--font-body);font-weight:600;color:var(--ink-60);letter-spacing:.06em;text-transform:uppercase;text-align:center;margin-bottom:2rem;}
+.marquee{overflow:hidden;position:relative;}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:6rem;z-index:2;pointer-events:none;}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--cream),transparent);}
+.marquee::after{right:0;background:linear-gradient(270deg,var(--cream),transparent);}
+.track{display:flex;gap:1.25rem;width:max-content;animation:scroll 55s linear infinite;}
+.marquee:hover .track{animation-play-state:paused;}
+@keyframes scroll{to{transform:translateX(-50%);}}
+.receipt{width:21.5rem;flex:none;background:var(--cream-card);border:1px solid var(--line);border-radius:var(--radius-card);padding:2rem 2.25rem;display:flex;flex-direction:column;gap:1rem;}
+.receipt p{font-size:1.0625rem;line-height:1.5;color:var(--navy);}
+.receipt .dsicon{width:2.25rem;height:2.25rem;--icon-primary:var(--navy);--icon-accent:var(--sage);--icon-highlight:var(--cream);}
+.receipt strong{font-family:var(--font-display);font-weight:600;}
+.chip{align-self:flex-start;margin-top:auto;font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--ink-60);border:1px solid var(--line);border-radius:var(--radius-pill);padding:.25rem .75rem;}
+
+/* ---------- Stat band ---------- */
+.stats .band{background:var(--cream-alt);padding:calc(var(--section-y)/1.8) var(--gutter);}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem;max-width:var(--container);margin:0 auto;}
+.stat .fig{font-size:clamp(2.5rem,4.5vw,4rem);line-height:.95;display:block;}
+.stat p{margin-top:.625rem;font-size:.9375rem;}
+@media (max-width:48rem){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- Navy timeline ---------- */
+.absorbed .band{background:var(--navy);padding:var(--section-y) var(--gutter);}
+.absorbed-inner{max-width:var(--container);margin:0 auto;}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:2rem;margin-top:3.5rem;border-top:1px solid var(--light-12);padding-top:2.5rem;}
+.tl-item .fig{font-size:clamp(2.25rem,3.5vw,3.5rem);color:var(--cream);display:block;line-height:.95;}
+.tl-item p{margin-top:.5rem;font-size:.9375rem;color:var(--light-64);}
+.tl-item time{display:block;margin-top:.375rem;font-size:.8125rem;color:var(--light-64);opacity:.8;}
+.callout{margin-top:3.5rem;font-size:1.25rem;color:var(--cream);max-width:44rem;border-left:2px solid var(--sage);padding-left:1.5rem;}
+@media (max-width:48rem){.timeline{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- Value cards ---------- */
+.value .band{background:var(--cream-card);padding:var(--section-y) var(--gutter);}
+.value-inner{max-width:var(--container);margin:0 auto;}
+.value-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-top:3rem;}
+.vcard{background:var(--cream-card);border:1px solid var(--line);border-radius:var(--radius-card);padding:2.5rem 2.25rem;}
+.vcard .fig{font-size:clamp(2rem,3.2vw,3rem);display:block;line-height:.95;}
+.vcard .delta{display:inline-block;margin-top:.75rem;font-weight:600;color:var(--sage);font-size:.9375rem;}
+.vcard p{margin-top:.375rem;font-size:.9375rem;}
+@media (max-width:48rem){.value-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- How it works ---------- */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:3.25rem;}
+.step{border-top:2px solid var(--forest);padding-top:1.5rem;}
+.step .num{font-family:var(--font-display);font-weight:600;color:var(--sage);font-size:1.25rem;display:block;margin-bottom:.75rem;}
+.step h3{font-size:1.625rem;margin-bottom:.5rem;}
+.step .tagline{font-weight:600;color:var(--navy);font-size:1rem;margin-bottom:.5rem;}
+@media (max-width:48rem){.how-grid{grid-template-columns:1fr;}}
+
+/* ---------- Scope grid ---------- */
+.scope-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3.25rem;}
+.scope-cell{display:flex;align-items:center;gap:1.125rem;background:var(--cream-card);border:1px solid var(--line);border-radius:var(--radius-pill);padding:1.375rem 1.875rem;}
+.dsicon{width:3rem;height:3rem;flex:none;--icon-primary:var(--navy);--icon-accent:var(--sage);--icon-highlight:var(--cream);}
+.scope-cell h3{font-family:var(--font-body);font-weight:600;font-size:1.0625rem;letter-spacing:0;}
+.scope-cell p{font-size:.875rem;margin-top:.125rem;}
+@media (max-width:64rem){.scope-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:40rem){.scope-grid{grid-template-columns:1fr;}}
+
+/* ---------- Pricing ---------- */
+.pricing .band{background:var(--cream-card);padding:var(--section-y) var(--gutter);}
+.pricing-inner{max-width:var(--container);margin:0 auto;}
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3.25rem;}
+.tier{background:var(--cream);border:1px solid var(--line);border-radius:var(--radius-card);padding:2.5rem 2.25rem;display:flex;flex-direction:column;gap:1rem;}
+.tier h3{font-size:1.75rem;}
+.tier .pos{font-weight:600;color:var(--navy);font-size:.9375rem;}
+.tier .price{font-family:var(--font-display);font-weight:600;font-size:1.625rem;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin-top:.25rem;}
+.tier ul{list-style:none;display:flex;flex-direction:column;gap:.625rem;font-size:.9375rem;color:var(--ink-60);}
+.tier li{padding-left:1.375rem;position:relative;}
+.tier li::before{content:"";position:absolute;left:0;top:.55em;width:.5rem;height:.5rem;border-radius:50%;background:var(--sage-light);}
+.tier .btn{margin-top:auto;text-align:center;}
+.pricing-note{margin-top:2.5rem;font-size:1rem;color:var(--ink-60);border-left:2px solid var(--sage);padding-left:1.5rem;}
+@media (max-width:64rem){.tier-grid{grid-template-columns:1fr;}}
+
+/* ---------- Testimonials ---------- */
+.quote-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:3.25rem;}
+.quote{background:var(--cream-card);border:1px solid var(--line);border-radius:var(--radius-card);padding:2.5rem;display:flex;flex-direction:column;gap:1.25rem;}
+.quote .tag{align-self:flex-start;font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--forest);border:1px solid var(--line);border-radius:var(--radius-pill);padding:.25rem .75rem;}
+.quote blockquote{font-size:1.125rem;line-height:1.55;color:var(--navy);}
+.quote cite{font-style:normal;font-size:.875rem;color:var(--ink-60);}
+@media (max-width:48rem){.quote-grid{grid-template-columns:1fr;}}
+
+/* ---------- FAQ ---------- */
+.faq-list{margin-top:3rem;border-top:1px solid var(--line);}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{width:100%;background:none;border:none;text-align:left;font-family:var(--font-body);font-weight:600;font-size:1.0625rem;color:var(--navy);padding:1.375rem 3rem 1.375rem 0;cursor:pointer;position:relative;}
+.faq-q::after{content:"+";position:absolute;right:.25rem;top:50%;transform:translateY(-50%);color:var(--forest);font-size:1.5rem;font-weight:400;transition:transform .14s ease;}
+.faq-item.open .faq-q::after{transform:translateY(-50%) rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .22s ease;}
+.faq-a p{padding:0 0 1.375rem;max-width:46rem;}
+
+/* ---------- Final CTA ---------- */
+.final .band{background:var(--forest);padding:calc(var(--section-y)*.85) var(--gutter);text-align:center;}
+.final h2{color:var(--cream);font-size:clamp(2.5rem,5vw,4.25rem);}
+.final .sub{margin:1.5rem auto 2.25rem;font-size:1.25rem;color:var(--light-64);max-width:38rem;}
+.final .note{margin-top:1.5rem;font-size:.875rem;color:var(--light-64);}
+
+/* ---------- Floating CTA ---------- */
+.float-cta{position:fixed;right:1.5rem;bottom:1.5rem;z-index:50;opacity:0;transform:translateY(1rem);pointer-events:none;transition:opacity .3s ease,transform .3s ease;}
+.float-cta.show{opacity:1;transform:none;pointer-events:auto;}
+
+@media (max-width:64rem){
+  .hero-main{grid-template-columns:1fr;gap:2rem;}
+  .hero-visual{min-height:18rem;order:-1;margin-top:1rem;}
+  .blob{width:min(16rem,70%);}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="container hero-top">
+    <span class="wordmark">Dessa</span>
+    <small>AI agent for eCommerce</small>
+  </div>
+  <div class="container hero-main">
+    <div class="hero-copy">
+      <h1>What do you want off your plate today?</h1>
+      <p class="sub">I'm Dessa — an AI agent for eCommerce. I resolve returns, pricing, stock, upsells and FAQs inside the systems you already run, and show you the revenue behind every decision I make.</p>
+      <!-- TODO: confirm final URL -->
+      <a class="btn btn-forest" href="/early-access" target="_top">Join early access</a>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="blob" id="blob"></div>
+      <div class="blob-label"><span class="dot" id="blobDot"></span><span id="blobLabel">Morning — workload intake</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECEIPTS ============ -->
+<section class="receipts half-bottom">
+  <h2>Work Dessa closed for stores like yours</h2>
+  <div class="marquee">
+    <div class="track" id="receiptTrack">
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(12.699 51.823)"><path d="M 58.527 37.692 C 60.903 37.692 62.908 35.923 63.203 33.565 L 67.398 0 L 94.863 0 C 94.049 2.303 92.655 4.331 90.86 5.909 L 87.07 43.81 C 86.347 51.036 80.267 56.539 73.006 56.539 L 14.676 56.539 C 7.415 56.539 1.334 51.036 0.612 43.81 L 0 37.692 L 58.527 37.692 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 28.267)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 18.846 C 0 23.079 1.86 26.877 4.808 29.467 L 8.598 67.368 C 9.321 74.594 15.401 80.096 22.662 80.096 L 80.991 80.096 C 88.253 80.096 94.334 74.594 95.056 67.368 L 98.846 29.467 C 101.794 26.877 103.654 23.079 103.654 18.846 L 103.654 14.135 C 103.654 6.328 97.326 0 89.519 0 L 14.135 0 Z M 89.025 32.981 L 14.629 32.981 L 17.974 66.43 C 18.215 68.839 20.242 70.673 22.662 70.673 L 80.991 70.673 C 83.412 70.673 85.439 68.839 85.68 66.43 L 89.025 32.981 Z M 89.519 23.558 C 92.122 23.558 94.231 21.448 94.231 18.846 L 94.231 14.135 C 94.231 11.533 92.122 9.423 89.519 9.423 L 14.135 9.423 C 11.533 9.423 9.423 11.533 9.423 14.135 L 9.423 18.846 C 9.423 21.448 11.533 23.558 14.135 23.558 L 89.519 23.558 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(23.558 4.711)"><path d="M 65.292 25.846 C 66.63 28.077 65.907 30.971 63.676 32.31 C 61.444 33.649 58.55 32.925 57.212 30.694 L 43.077 7.136 C 41.738 4.905 42.462 2.011 44.693 0.672 C 46.924 -0.667 49.818 0.057 51.157 2.288 L 65.292 25.846 Z M 21.271 0.672 C 23.502 2.011 24.226 4.905 22.887 7.136 L 8.752 30.694 C 7.414 32.925 4.519 33.649 2.288 32.31 C 0.057 30.971 -0.667 28.077 0.672 25.846 L 14.807 2.288 C 16.146 0.057 19.04 -0.667 21.271 0.672 Z M 14.136 65.962 C 16.738 65.962 18.847 68.071 18.847 70.674 L 18.847 80.097 C 18.847 82.699 16.738 84.808 14.136 84.808 C 11.534 84.808 9.424 82.699 9.424 80.097 L 9.424 70.674 C 9.424 68.071 11.534 65.962 14.136 65.962 Z M 37.694 70.674 C 37.694 68.071 35.584 65.962 32.982 65.962 C 30.38 65.962 28.27 68.071 28.27 70.674 L 28.27 80.097 C 28.27 82.699 30.38 84.808 32.982 84.808 C 35.584 84.808 37.694 82.699 37.694 80.097 L 37.694 70.674 Z M 51.828 65.962 C 54.43 65.962 56.54 68.071 56.54 70.674 L 56.54 80.097 C 56.54 82.699 54.43 84.808 51.828 84.808 C 49.226 84.808 47.117 82.699 47.117 80.097 L 47.117 70.674 C 47.117 68.071 49.226 65.962 51.828 65.962 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Maren's Shopify store closed <strong>1,142</strong> return requests last quarter — she read none of them.</p><span class="chip">Shopify</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(4.711 4.706)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 65.962 C 0 73.768 6.328 80.096 14.135 80.096 L 61.25 80.096 C 63.852 80.096 65.962 77.987 65.962 75.385 L 65.962 61.25 L 28.269 61.25 C 25.667 61.25 23.558 59.141 23.558 56.539 L 23.558 0 L 14.135 0 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.711 4.706)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 65.962 C 0 73.768 6.328 80.096 14.135 80.096 L 61.25 80.096 C 63.852 80.096 65.962 77.987 65.962 75.385 C 65.962 72.783 63.852 70.673 61.25 70.673 L 14.135 70.673 C 11.533 70.673 9.423 68.564 9.423 65.962 L 9.423 14.135 C 9.423 11.533 11.533 9.423 14.135 9.423 L 89.519 9.423 C 92.122 9.423 94.231 11.533 94.231 14.135 L 94.231 75.385 C 94.231 77.987 96.34 80.096 98.942 80.096 C 101.545 80.096 103.654 77.987 103.654 75.385 L 103.654 14.135 C 103.654 6.328 97.326 0 89.519 0 L 14.135 0 Z M 61.27 103.654 L 61.23 103.654 C 61.243 103.654 61.257 103.654 61.27 103.654 Z" fill="var(--icon-primary)" fill-rule="nonzero"/></g><g transform="translate(23.557 23.556)"><path d="M 0 4.712 C 0 2.109 2.109 0 4.712 0 L 37.692 0 C 40.295 0 42.404 2.109 42.404 4.712 C 42.404 7.314 40.295 9.423 37.692 9.423 L 4.712 9.423 C 2.109 9.423 0 7.314 0 4.712 Z M 37.692 37.692 C 37.692 24.682 48.24 14.135 61.25 14.135 C 74.261 14.135 84.808 24.682 84.808 37.692 L 84.808 80.096 C 84.808 81.571 84.117 82.961 82.941 83.852 C 81.766 84.742 80.24 85.031 78.821 84.632 L 61.25 79.69 L 43.679 84.632 C 42.26 85.031 40.735 84.742 39.559 83.852 C 38.383 82.961 37.692 81.571 37.692 80.096 L 37.692 37.692 Z M 47.115 37.692 C 47.115 29.886 53.444 23.558 61.25 23.558 C 69.057 23.558 75.385 29.886 75.385 37.692 C 75.385 45.499 69.057 51.827 61.25 51.827 C 53.444 51.827 47.115 45.499 47.115 37.692 Z M 75.385 56.54 L 75.385 73.877 L 62.525 70.26 C 61.692 70.026 60.809 70.026 59.975 70.26 L 47.115 73.877 L 47.115 56.54 C 51.053 59.498 55.947 61.25 61.25 61.25 C 66.553 61.25 71.447 59.498 75.385 56.54 Z M 4.712 18.846 C 2.109 18.846 0 20.956 0 23.558 C 0 26.16 2.109 28.269 4.712 28.269 L 23.558 28.269 C 26.16 28.269 28.269 26.16 28.269 23.558 C 28.269 20.956 26.16 18.846 23.558 18.846 L 4.712 18.846 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Jonas recovered <strong>€3,180</strong> in failed Klarna payments in March.</p><span class="chip">Klarna</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(4.712 56.539)"><path d="M 0 0 L 23.558 0 C 23.558 2.602 25.667 4.712 28.269 4.712 C 30.871 4.712 32.981 2.602 32.981 0 L 103.654 0 L 103.654 28.269 L 80.096 28.269 C 80.096 25.667 77.987 23.558 75.385 23.558 C 72.783 23.558 70.673 25.667 70.673 28.269 L 0 28.269 L 0 0 Z" fill="var(--icon-highlight)" fill-rule="nonzero"/></g><g transform="translate(4.712 23.562)"><path d="M 0 4.712 C 0 2.109 2.109 0 4.712 0 L 65.962 0 C 68.564 0 70.673 2.109 70.673 4.712 C 70.673 7.314 68.564 9.423 65.962 9.423 L 4.712 9.423 C 2.109 9.423 0 7.314 0 4.712 Z M 4.712 28.269 C 2.109 28.269 0 30.379 0 32.981 C 0 35.583 2.109 37.692 4.712 37.692 L 18.846 37.692 C 21.448 37.692 23.558 35.583 23.558 32.981 C 23.558 30.379 21.448 28.269 18.846 28.269 L 4.712 28.269 Z M 98.942 37.692 C 101.545 37.692 103.654 35.583 103.654 32.981 C 103.654 30.379 101.545 28.269 98.942 28.269 L 37.692 28.269 C 35.09 28.269 32.981 30.379 32.981 32.981 C 32.981 35.583 35.09 37.692 37.692 37.692 L 98.942 37.692 Z M 0 61.25 C 0 58.648 2.109 56.539 4.712 56.539 L 65.962 56.539 C 68.564 56.539 70.673 58.648 70.673 61.25 C 70.673 63.852 68.564 65.962 65.962 65.962 L 4.712 65.962 C 2.109 65.962 0 63.852 0 61.25 Z M 98.942 65.962 C 101.545 65.962 103.654 63.852 103.654 61.25 C 103.654 58.648 101.545 56.539 98.942 56.539 L 84.808 56.539 C 82.206 56.539 80.096 58.648 80.096 61.25 C 80.096 63.852 82.206 65.962 84.808 65.962 L 98.942 65.962 Z M 98.942 9.423 C 101.545 9.423 103.654 7.314 103.654 4.712 C 103.654 2.109 101.545 0 98.942 0 L 84.808 0 C 82.206 0 80.096 2.109 80.096 4.712 C 80.096 7.314 82.206 9.423 84.808 9.423 L 98.942 9.423 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(18.846 14.134)"><path d="M 56.539 14.135 C 56.539 11.533 58.648 9.423 61.25 9.423 C 63.852 9.423 65.962 11.533 65.962 14.135 C 65.962 16.737 63.852 18.846 61.25 18.846 C 58.648 18.846 56.539 16.737 56.539 14.135 Z M 61.25 0 C 53.444 0 47.115 6.328 47.115 14.135 C 47.115 21.941 53.444 28.269 61.25 28.269 C 69.057 28.269 75.385 21.941 75.385 14.135 C 75.385 6.328 69.057 0 61.25 0 Z M 14.135 37.692 C 11.533 37.692 9.423 39.802 9.423 42.404 C 9.423 45.006 11.533 47.115 14.135 47.115 C 16.737 47.115 18.846 45.006 18.846 42.404 C 18.846 39.802 16.737 37.692 14.135 37.692 Z M 0 42.404 C 0 34.597 6.328 28.269 14.135 28.269 C 21.941 28.269 28.269 34.597 28.269 42.404 C 28.269 50.21 21.941 56.539 14.135 56.539 C 6.328 56.539 0 50.21 0 42.404 Z M 61.25 65.962 C 58.648 65.962 56.539 68.071 56.539 70.673 C 56.539 73.275 58.648 75.385 61.25 75.385 C 63.852 75.385 65.962 73.275 65.962 70.673 C 65.962 68.071 63.852 65.962 61.25 65.962 Z M 47.115 70.673 C 47.115 62.867 53.444 56.539 61.25 56.539 C 69.057 56.539 75.385 62.867 75.385 70.673 C 75.385 78.48 69.057 84.808 61.25 84.808 C 53.444 84.808 47.115 78.48 47.115 70.673 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Elif's <strong>214</strong> overnight repricings on Amazon lifted margin <strong>€1,900</strong> in a week.</p><span class="chip">Amazon</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(4.71 36.001)"><path d="M 94.231 0.544 C 96.169 -0.481 98.609 -0.035 100.049 1.696 C 102.287 4.196 103.654 7.498 103.654 11.118 L 103.654 58.233 C 103.654 66.039 97.326 72.368 89.519 72.368 L 14.135 72.368 C 6.328 72.368 0 66.039 0 58.233 L 0 53.522 L 75.385 53.522 C 77.987 53.522 80.096 51.412 80.096 48.81 L 80.096 11.441 L 93.538 0.992 C 93.759 0.82 93.991 0.671 94.231 0.544 Z" fill="var(--icon-highlight)" fill-rule="nonzero"/></g><g transform="translate(7.223 4.713)"><path d="M 49.314 0 C 50.563 0 51.762 0.496 52.645 1.38 L 66.78 15.515 C 68.62 17.355 68.62 20.338 66.78 22.178 C 64.94 24.018 61.957 24.018 60.117 22.178 L 54.025 16.086 L 54.025 37.692 C 54.025 40.294 51.916 42.404 49.314 42.404 C 46.711 42.404 44.602 40.294 44.602 37.692 L 44.602 16.086 L 38.511 22.178 C 36.671 24.018 33.687 24.018 31.847 22.178 C 30.007 20.338 30.007 17.355 31.847 15.515 L 45.982 1.38 C 46.866 0.496 48.064 0 49.314 0 Z M 7.604 32.277 C 5.549 30.68 2.589 31.051 0.992 33.105 C -0.605 35.16 -0.234 38.12 1.82 39.717 L 40.637 69.893 C 45.741 73.862 52.888 73.862 57.992 69.893 L 96.808 39.717 C 98.862 38.12 99.233 35.16 97.636 33.105 C 96.039 31.051 93.079 30.68 91.024 32.277 L 52.207 62.455 C 50.505 63.778 48.122 63.777 46.42 62.454 L 7.604 32.277 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g><g transform="translate(4.71 32.983)"><path d="M 28.269 4.712 C 28.269 2.109 26.16 0 23.558 0 L 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 61.25 C 0 69.057 6.328 75.385 14.135 75.385 L 89.519 75.385 C 97.326 75.385 103.654 69.057 103.654 61.25 L 103.654 14.135 C 103.654 6.328 97.326 0 89.519 0 L 80.096 0 C 77.494 0 75.385 2.109 75.385 4.712 C 75.385 7.314 77.494 9.423 80.096 9.423 L 89.519 9.423 C 92.122 9.423 94.231 11.533 94.231 14.135 L 94.231 61.25 C 94.231 63.852 92.122 65.962 89.519 65.962 L 14.135 65.962 C 11.533 65.962 9.423 63.852 9.423 61.25 L 9.423 14.135 C 9.423 11.533 11.533 9.423 14.135 9.423 L 23.558 9.423 C 26.16 9.423 28.269 7.314 28.269 4.712 Z" fill="var(--icon-primary)" fill-rule="nonzero"/></g></svg><p>Sofia's <strong>312</strong> where-is-my-order questions were answered with live DHL tracking before she woke up.</p><span class="chip">DHL</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(23.558 32.977)"><path d="M 18.846 42.404 C 8.438 42.404 0 33.966 0 23.558 L 0 0 L 18.846 0 L 18.846 18.846 C 18.846 21.448 20.956 23.558 23.558 23.558 L 56.539 23.558 L 56.539 42.404 L 18.846 42.404 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 32.977)"><path d="M 0 14.135 C 0 6.328 6.328 0 14.135 0 L 32.981 0 C 35.583 0 37.692 2.109 37.692 4.712 C 37.692 7.314 35.583 9.423 32.981 9.423 L 14.135 9.423 C 11.533 9.423 9.423 11.533 9.423 14.135 L 9.423 64.01 C 9.423 65.088 10.297 65.962 11.375 65.962 C 11.892 65.962 12.389 65.756 12.755 65.39 L 24.938 53.207 C 25.821 52.324 27.02 51.827 28.269 51.827 L 61.25 51.827 C 63.852 51.827 65.962 49.718 65.962 47.115 L 65.962 28.269 C 65.962 25.667 68.071 23.558 70.673 23.558 C 73.275 23.558 75.385 25.667 75.385 28.269 L 75.385 47.115 C 75.385 54.922 69.057 61.25 61.25 61.25 L 30.221 61.25 L 19.418 72.053 C 17.285 74.186 14.391 75.385 11.375 75.385 C 5.093 75.385 0 70.292 0 64.01 L 0 14.135 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(32.981 4.706)"><path d="M 75.385 14.135 C 75.385 6.328 69.057 0 61.25 0 L 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 47.115 C 0 54.922 6.328 61.25 14.135 61.25 L 45.164 61.25 L 55.967 72.053 C 58.1 74.186 60.993 75.385 64.01 75.385 C 70.292 75.385 75.385 70.292 75.385 64.01 L 75.385 14.135 Z M 61.25 9.423 C 63.852 9.423 65.962 11.533 65.962 14.135 L 65.962 64.01 C 65.962 65.088 65.088 65.962 64.01 65.962 C 63.492 65.962 62.996 65.756 62.63 65.39 L 50.447 53.207 C 49.564 52.324 48.365 51.827 47.115 51.827 L 14.135 51.827 C 11.532 51.827 9.423 49.718 9.423 47.115 L 9.423 14.135 C 9.423 11.533 11.532 9.423 14.135 9.423 L 61.25 9.423 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Tomás cleared a <strong>560</strong>-message Gorgias backlog in one afternoon.</p><span class="chip">Gorgias</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(18.845 47.118)"><path d="M 20.226 1.38 C 22.066 -0.46 25.049 -0.46 26.889 1.38 L 45.735 20.226 C 47.575 22.066 47.575 25.049 45.735 26.889 C 44.815 27.809 43.61 28.269 42.404 28.269 L 4.712 28.269 C 3.506 28.269 2.3 27.809 1.38 26.889 C -0.46 25.049 -0.46 22.066 1.38 20.226 L 20.226 1.38 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 28.269)"><path d="M 1.38 59.87 C -0.46 58.03 -0.46 55.047 1.38 53.207 L 34.361 20.226 C 36.201 18.386 39.184 18.386 41.024 20.226 L 56.539 35.741 L 90.899 1.38 C 92.739 -0.46 95.723 -0.46 97.562 1.38 C 99.402 3.22 99.402 6.203 97.562 8.043 L 59.87 45.735 C 58.03 47.575 55.047 47.575 53.207 45.735 L 37.692 30.221 L 8.043 59.87 C 6.203 61.71 3.22 61.71 1.38 59.87 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(70.672 23.562)"><path d="M 32.981 37.692 C 35.583 37.692 37.692 35.583 37.692 32.981 L 37.692 4.712 C 37.692 2.109 35.583 0 32.981 0 L 4.712 0 C 2.109 0 0 2.109 0 4.712 C 0 7.314 2.109 9.423 4.712 9.423 L 28.269 9.423 L 28.269 32.981 C 28.269 35.583 30.379 37.692 32.981 37.692 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Ana's bol.com listings synced stock <strong>38</strong> times on launch day — zero oversells.</p><span class="chip">bol.com</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(13.094 13.104)"><path d="M 43.445 71.715 C 59.058 71.715 71.715 59.058 71.715 43.445 L 71.715 0 C 85.897 9.247 95.272 25.252 95.272 43.445 C 95.272 72.069 72.069 95.272 43.445 95.272 C 25.252 95.272 9.247 85.897 0 71.715 L 43.445 71.715 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.712 4.711)"><path d="M 51.827 9.423 C 28.408 9.423 9.423 28.408 9.423 51.827 C 9.423 75.246 28.408 94.231 51.827 94.231 C 75.246 94.231 94.231 75.246 94.231 51.827 C 94.231 28.408 75.246 9.423 51.827 9.423 Z M 0 51.827 C 0 23.204 23.204 0 51.827 0 C 80.45 0 103.654 23.204 103.654 51.827 C 103.654 80.45 80.45 103.654 51.827 103.654 C 23.204 103.654 0 80.45 0 51.827 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(32.981 37.688)"><path d="M 50.447 1.38 C 52.287 3.22 52.287 6.203 50.447 8.043 L 22.178 36.312 C 20.338 38.152 17.355 38.152 15.515 36.312 L 1.38 22.178 C -0.46 20.338 -0.46 17.355 1.38 15.515 C 3.22 13.675 6.203 13.675 8.043 15.515 L 18.846 26.318 L 43.784 1.38 C 45.624 -0.46 48.607 -0.46 50.447 1.38 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><p>Lena's Zalando return-fraud flags saved <strong>€1,240</strong> in April.</p><span class="chip">Zalando</span></div>
+      <div class="receipt"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(13.094 13.104)"><path d="M 43.445 71.715 C 59.058 71.715 71.715 59.058 71.715 43.445 L 71.715 0 C 85.897 9.247 95.272 25.252 95.272 43.445 C 95.272 72.069 72.069 95.272 43.445 95.272 C 25.252 95.272 9.247 85.897 0 71.715 L 43.445 71.715 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 4.711)"><path d="M 37.789 47.115 C 38.229 36.484 40.136 27.109 42.875 20.261 C 44.449 16.327 46.205 13.459 47.915 11.651 C 49.614 9.854 50.938 9.423 51.827 9.423 C 52.716 9.423 54.04 9.854 55.739 11.651 C 57.449 13.459 59.205 16.327 60.779 20.261 C 63.518 27.109 65.425 36.484 65.865 47.115 L 37.789 47.115 Z M 28.359 47.115 L 4.712 47.115 C 2.109 47.115 0 49.225 0 51.827 C 0 54.429 2.109 56.539 4.712 56.539 L 28.359 56.539 C 28.803 68.163 30.877 78.769 34.126 86.893 C 35.963 91.484 38.268 95.516 41.068 98.477 C 43.878 101.448 47.512 103.654 51.827 103.654 C 56.142 103.654 59.776 101.448 62.586 98.477 C 65.386 95.516 67.691 91.484 69.528 86.893 C 72.777 78.769 74.851 68.163 75.295 56.539 L 98.942 56.539 C 101.545 56.539 103.654 54.429 103.654 51.827 C 103.654 49.225 101.545 47.115 98.942 47.115 L 75.295 47.115 C 74.851 35.491 72.777 24.885 69.528 16.762 C 67.691 12.17 65.386 8.138 62.586 5.177 C 59.776 2.206 56.142 0 51.827 0 C 47.512 0 43.878 2.206 41.068 5.177 C 38.268 8.138 35.963 12.17 34.126 16.762 C 30.877 24.885 28.803 35.491 28.359 47.115 Z M 65.865 56.539 C 65.425 67.17 63.518 76.545 60.779 83.393 C 59.205 87.328 57.449 90.195 55.739 92.002 C 54.04 93.8 52.716 94.231 51.827 94.231 C 50.938 94.231 49.614 93.8 47.915 92.002 C 46.205 90.195 44.449 87.328 42.875 83.393 C 40.136 76.545 38.229 67.17 37.789 56.539 L 65.865 56.539 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g><g transform="translate(4.71 4.711)"><path d="M 51.827 9.423 C 28.408 9.423 9.423 28.408 9.423 51.827 C 9.423 75.246 28.408 94.231 51.827 94.231 C 75.246 94.231 94.231 75.246 94.231 51.827 C 94.231 28.408 75.246 9.423 51.827 9.423 Z M 0 51.827 C 0 23.204 23.204 0 51.827 0 C 80.45 0 103.654 23.204 103.654 51.827 C 103.654 80.45 80.45 103.654 51.827 103.654 C 23.204 103.654 0 80.45 0 51.827 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g></svg><p>Dario's Instagram DMs got answers in <strong>11</strong> languages, median <strong>19</strong> seconds.</p><span class="chip">Instagram</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STAT BAND ============ -->
+<section class="has-band stats">
+  <div class="band-wrap"><div class="band">
+    <div class="stat-grid">
+      <div class="stat reveal"><span class="fig">€312k</span><p>revenue attributed across early-access stores to date</p></div>
+      <div class="stat reveal"><span class="fig">96%</span><p>of inquiries resolved without reaching a human</p></div>
+      <div class="stat reveal"><span class="fig">19 s</span><p>median answer time, any channel</p></div>
+      <div class="stat reveal"><span class="fig">4.1 hrs</span><p>given back to each owner, every day</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ ABSORBED / NAVY ============ -->
+<section class="has-band absorbed">
+  <div class="band-wrap"><div class="band on-dark">
+    <div class="absorbed-inner">
+      <p class="eyebrow">One store, one Tuesday</p>
+      <h2>Things that never reached you today</h2>
+      <div class="timeline">
+        <div class="tl-item reveal"><span class="fig">143</span><p>Customer messages</p><time>8:00 AM</time></div>
+        <div class="tl-item reveal"><span class="fig">52</span><p>Return requests</p><time>10:00 AM</time></div>
+        <div class="tl-item reveal"><span class="fig">18</span><p>Supplier follow-ups</p><time>11:30 AM</time></div>
+        <div class="tl-item reveal"><span class="fig">86</span><p>Price &amp; promo updates</p><time>1:30 PM</time></div>
+        <div class="tl-item reveal"><span class="fig">74</span><p>Inventory adjustments</p><time>3:30 PM</time></div>
+        <div class="tl-item reveal"><span class="fig">9</span><p>Reports generated</p><time>5:30 PM</time></div>
+      </div>
+      <p class="callout reveal"><strong>382</strong> tasks absorbed today, across <strong>6</strong> categories, without a single one reaching an inbox, a Slack channel, or a to-do list.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ VALUE ============ -->
+<section class="has-band value">
+  <div class="band-wrap"><div class="band">
+    <div class="value-inner">
+      <p class="eyebrow">Last month, median store</p>
+      <h2>Revenue you can point to</h2>
+      <div class="value-grid">
+        <div class="vcard reveal"><span class="fig" data-count="24.6" data-prefix="€" data-suffix="k">€24.6k</span><span class="delta">↑ 18%</span><p>Revenue attributed to Dessa's decisions</p></div>
+        <div class="vcard reveal"><span class="fig" data-count="327">327</span><span class="delta">↑ 16%</span><p>Additional orders created</p></div>
+        <div class="vcard reveal"><span class="fig" data-count="4.9" data-prefix="€" data-suffix="k">€4.9k</span><span class="delta">↑ 15%</span><p>Margin improvement from pricing decisions</p></div>
+        <div class="vcard reveal"><span class="fig" data-count="2.4" data-suffix="%">2.4%</span><span class="delta">↑ 0.6pp</span><p>Conversion lift across channels</p></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="how half-bottom">
+  <div class="container">
+    <p class="eyebrow">Setup</p>
+    <h2>Three steps, no replatform</h2>
+    <div class="how-grid">
+      <div class="step reveal"><span class="num">01</span><h3>Connect</h3><p class="tagline">Plug into what you already run</p><p>Shopify, inbox, helpdesk. Connection takes under 30 minutes; nothing migrates.</p></div>
+      <div class="step reveal"><span class="num">02</span><h3>Learn</h3><p class="tagline">It studies your operation, not a script</p><p>Catalogue, policies, pricing logic — trained on your business, with your approval rules.</p></div>
+      <div class="step reveal"><span class="num">03</span><h3>Absorb</h3><p class="tagline">Work stops arriving</p><p>Returns, follow-ups, pricing and stock decisions get made, logged and closed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCOPE ============ -->
+<section class="scope half-top">
+  <div class="container">
+    <p class="eyebrow">Coverage</p>
+    <h2>What Dessa takes over</h2>
+    <div class="scope-grid">
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(12.699 51.823)"><path d="M 58.527 37.692 C 60.903 37.692 62.908 35.923 63.203 33.565 L 67.398 0 L 94.863 0 C 94.049 2.303 92.655 4.331 90.86 5.909 L 87.07 43.81 C 86.347 51.036 80.267 56.539 73.006 56.539 L 14.676 56.539 C 7.415 56.539 1.334 51.036 0.612 43.81 L 0 37.692 L 58.527 37.692 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 28.267)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 18.846 C 0 23.079 1.86 26.877 4.808 29.467 L 8.598 67.368 C 9.321 74.594 15.401 80.096 22.662 80.096 L 80.991 80.096 C 88.253 80.096 94.334 74.594 95.056 67.368 L 98.846 29.467 C 101.794 26.877 103.654 23.079 103.654 18.846 L 103.654 14.135 C 103.654 6.328 97.326 0 89.519 0 L 14.135 0 Z M 89.025 32.981 L 14.629 32.981 L 17.974 66.43 C 18.215 68.839 20.242 70.673 22.662 70.673 L 80.991 70.673 C 83.412 70.673 85.439 68.839 85.68 66.43 L 89.025 32.981 Z M 89.519 23.558 C 92.122 23.558 94.231 21.448 94.231 18.846 L 94.231 14.135 C 94.231 11.533 92.122 9.423 89.519 9.423 L 14.135 9.423 C 11.533 9.423 9.423 11.533 9.423 14.135 L 9.423 18.846 C 9.423 21.448 11.533 23.558 14.135 23.558 L 89.519 23.558 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(23.558 4.711)"><path d="M 65.292 25.846 C 66.63 28.077 65.907 30.971 63.676 32.31 C 61.444 33.649 58.55 32.925 57.212 30.694 L 43.077 7.136 C 41.738 4.905 42.462 2.011 44.693 0.672 C 46.924 -0.667 49.818 0.057 51.157 2.288 L 65.292 25.846 Z M 21.271 0.672 C 23.502 2.011 24.226 4.905 22.887 7.136 L 8.752 30.694 C 7.414 32.925 4.519 33.649 2.288 32.31 C 0.057 30.971 -0.667 28.077 0.672 25.846 L 14.807 2.288 C 16.146 0.057 19.04 -0.667 21.271 0.672 Z M 14.136 65.962 C 16.738 65.962 18.847 68.071 18.847 70.674 L 18.847 80.097 C 18.847 82.699 16.738 84.808 14.136 84.808 C 11.534 84.808 9.424 82.699 9.424 80.097 L 9.424 70.674 C 9.424 68.071 11.534 65.962 14.136 65.962 Z M 37.694 70.674 C 37.694 68.071 35.584 65.962 32.982 65.962 C 30.38 65.962 28.27 68.071 28.27 70.674 L 28.27 80.097 C 28.27 82.699 30.38 84.808 32.982 84.808 C 35.584 84.808 37.694 82.699 37.694 80.097 L 37.694 70.674 Z M 51.828 65.962 C 54.43 65.962 56.54 68.071 56.54 70.674 L 56.54 80.097 C 56.54 82.699 54.43 84.808 51.828 84.808 C 49.226 84.808 47.117 82.699 47.117 80.097 L 47.117 70.674 C 47.117 68.071 49.226 65.962 51.828 65.962 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>Returns</h3><p>refunds &amp; labels</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(4.712 56.539)"><path d="M 0 0 L 23.558 0 C 23.558 2.602 25.667 4.712 28.269 4.712 C 30.871 4.712 32.981 2.602 32.981 0 L 103.654 0 L 103.654 28.269 L 80.096 28.269 C 80.096 25.667 77.987 23.558 75.385 23.558 C 72.783 23.558 70.673 25.667 70.673 28.269 L 0 28.269 L 0 0 Z" fill="var(--icon-highlight)" fill-rule="nonzero"/></g><g transform="translate(4.712 23.562)"><path d="M 0 4.712 C 0 2.109 2.109 0 4.712 0 L 65.962 0 C 68.564 0 70.673 2.109 70.673 4.712 C 70.673 7.314 68.564 9.423 65.962 9.423 L 4.712 9.423 C 2.109 9.423 0 7.314 0 4.712 Z M 4.712 28.269 C 2.109 28.269 0 30.379 0 32.981 C 0 35.583 2.109 37.692 4.712 37.692 L 18.846 37.692 C 21.448 37.692 23.558 35.583 23.558 32.981 C 23.558 30.379 21.448 28.269 18.846 28.269 L 4.712 28.269 Z M 98.942 37.692 C 101.545 37.692 103.654 35.583 103.654 32.981 C 103.654 30.379 101.545 28.269 98.942 28.269 L 37.692 28.269 C 35.09 28.269 32.981 30.379 32.981 32.981 C 32.981 35.583 35.09 37.692 37.692 37.692 L 98.942 37.692 Z M 0 61.25 C 0 58.648 2.109 56.539 4.712 56.539 L 65.962 56.539 C 68.564 56.539 70.673 58.648 70.673 61.25 C 70.673 63.852 68.564 65.962 65.962 65.962 L 4.712 65.962 C 2.109 65.962 0 63.852 0 61.25 Z M 98.942 65.962 C 101.545 65.962 103.654 63.852 103.654 61.25 C 103.654 58.648 101.545 56.539 98.942 56.539 L 84.808 56.539 C 82.206 56.539 80.096 58.648 80.096 61.25 C 80.096 63.852 82.206 65.962 84.808 65.962 L 98.942 65.962 Z M 98.942 9.423 C 101.545 9.423 103.654 7.314 103.654 4.712 C 103.654 2.109 101.545 0 98.942 0 L 84.808 0 C 82.206 0 80.096 2.109 80.096 4.712 C 80.096 7.314 82.206 9.423 84.808 9.423 L 98.942 9.423 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(18.846 14.134)"><path d="M 56.539 14.135 C 56.539 11.533 58.648 9.423 61.25 9.423 C 63.852 9.423 65.962 11.533 65.962 14.135 C 65.962 16.737 63.852 18.846 61.25 18.846 C 58.648 18.846 56.539 16.737 56.539 14.135 Z M 61.25 0 C 53.444 0 47.115 6.328 47.115 14.135 C 47.115 21.941 53.444 28.269 61.25 28.269 C 69.057 28.269 75.385 21.941 75.385 14.135 C 75.385 6.328 69.057 0 61.25 0 Z M 14.135 37.692 C 11.533 37.692 9.423 39.802 9.423 42.404 C 9.423 45.006 11.533 47.115 14.135 47.115 C 16.737 47.115 18.846 45.006 18.846 42.404 C 18.846 39.802 16.737 37.692 14.135 37.692 Z M 0 42.404 C 0 34.597 6.328 28.269 14.135 28.269 C 21.941 28.269 28.269 34.597 28.269 42.404 C 28.269 50.21 21.941 56.539 14.135 56.539 C 6.328 56.539 0 50.21 0 42.404 Z M 61.25 65.962 C 58.648 65.962 56.539 68.071 56.539 70.673 C 56.539 73.275 58.648 75.385 61.25 75.385 C 63.852 75.385 65.962 73.275 65.962 70.673 C 65.962 68.071 63.852 65.962 61.25 65.962 Z M 47.115 70.673 C 47.115 62.867 53.444 56.539 61.25 56.539 C 69.057 56.539 75.385 62.867 75.385 70.673 C 75.385 78.48 69.057 84.808 61.25 84.808 C 53.444 84.808 47.115 78.48 47.115 70.673 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>Pricing</h3><p>rules &amp; repricing</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(18.845 47.118)"><path d="M 20.226 1.38 C 22.066 -0.46 25.049 -0.46 26.889 1.38 L 45.735 20.226 C 47.575 22.066 47.575 25.049 45.735 26.889 C 44.815 27.809 43.61 28.269 42.404 28.269 L 4.712 28.269 C 3.506 28.269 2.3 27.809 1.38 26.889 C -0.46 25.049 -0.46 22.066 1.38 20.226 L 20.226 1.38 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 28.269)"><path d="M 1.38 59.87 C -0.46 58.03 -0.46 55.047 1.38 53.207 L 34.361 20.226 C 36.201 18.386 39.184 18.386 41.024 20.226 L 56.539 35.741 L 90.899 1.38 C 92.739 -0.46 95.723 -0.46 97.562 1.38 C 99.402 3.22 99.402 6.203 97.562 8.043 L 59.87 45.735 C 58.03 47.575 55.047 47.575 53.207 45.735 L 37.692 30.221 L 8.043 59.87 C 6.203 61.71 3.22 61.71 1.38 59.87 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(70.672 23.562)"><path d="M 32.981 37.692 C 35.583 37.692 37.692 35.583 37.692 32.981 L 37.692 4.712 C 37.692 2.109 35.583 0 32.981 0 L 4.712 0 C 2.109 0 0 2.109 0 4.712 C 0 7.314 2.109 9.423 4.712 9.423 L 28.269 9.423 L 28.269 32.981 C 28.269 35.583 30.379 37.692 32.981 37.692 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>Stock</h3><p>sync &amp; reorder points</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(14.134 51.823)"><path d="M 61.25 0 L 84.808 0 L 84.808 42.404 C 84.808 50.21 78.48 56.539 70.673 56.539 L 14.135 56.539 C 6.328 56.539 0 50.21 0 42.404 L 0 37.692 L 56.539 37.692 C 59.141 37.692 61.25 35.599 61.25 32.996 L 61.25 0 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.711 28.267)"><path d="M 9.423 32.177 C 3.933 30.236 0 25 0 18.846 L 0 14.135 C 0 6.328 6.328 0 14.135 0 L 89.519 0 C 97.326 0 103.654 6.328 103.654 14.135 L 103.654 18.846 C 103.654 25 99.721 30.236 94.231 32.177 L 94.231 65.962 C 94.231 73.768 87.903 80.096 80.096 80.096 L 23.558 80.096 C 15.751 80.096 9.423 73.768 9.423 65.962 L 9.423 32.177 Z M 14.135 23.558 L 89.519 23.558 C 92.122 23.558 94.231 21.448 94.231 18.846 L 94.231 14.135 C 94.231 11.533 92.122 9.423 89.519 9.423 L 14.135 9.423 C 11.533 9.423 9.423 11.533 9.423 14.135 L 9.423 18.846 C 9.423 21.448 11.533 23.558 14.135 23.558 Z M 18.846 32.981 L 18.846 65.962 C 18.846 68.564 20.956 70.673 23.558 70.673 L 80.096 70.673 C 82.698 70.673 84.808 68.564 84.808 65.962 L 84.808 32.981 L 18.846 32.981 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(18.847 4.711)"><path d="M 16.49 32.981 C 7.383 32.981 0 25.598 0 16.49 C 0 7.383 7.383 0 16.49 0 L 17.079 0 C 25.578 0 33.099 4.186 37.692 10.609 C 42.286 4.186 49.807 0 58.305 0 L 58.894 0 C 68.002 0 75.385 7.383 75.385 16.49 C 75.385 25.598 68.002 32.981 58.894 32.981 L 42.404 32.981 L 42.404 103.654 L 32.981 103.654 L 32.981 32.981 L 16.49 32.981 Z M 16.49 23.558 L 32.884 23.558 C 32.005 15.607 25.264 9.423 17.079 9.423 L 16.49 9.423 C 12.587 9.423 9.423 12.587 9.423 16.49 C 9.423 20.394 12.587 23.558 16.49 23.558 Z M 42.501 23.558 L 58.894 23.558 C 62.797 23.558 65.962 20.394 65.962 16.49 C 65.962 12.587 62.797 9.423 58.894 9.423 L 58.305 9.423 C 50.12 9.423 43.38 15.607 42.501 23.558 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>Upsells</h3><p>bundles &amp; post-purchase</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(23.558 32.977)"><path d="M 18.846 42.404 C 8.438 42.404 0 33.966 0 23.558 L 0 0 L 18.846 0 L 18.846 18.846 C 18.846 21.448 20.956 23.558 23.558 23.558 L 56.539 23.558 L 56.539 42.404 L 18.846 42.404 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.71 32.977)"><path d="M 0 14.135 C 0 6.328 6.328 0 14.135 0 L 32.981 0 C 35.583 0 37.692 2.109 37.692 4.712 C 37.692 7.314 35.583 9.423 32.981 9.423 L 14.135 9.423 C 11.533 9.423 9.423 11.533 9.423 14.135 L 9.423 64.01 C 9.423 65.088 10.297 65.962 11.375 65.962 C 11.892 65.962 12.389 65.756 12.755 65.39 L 24.938 53.207 C 25.821 52.324 27.02 51.827 28.269 51.827 L 61.25 51.827 C 63.852 51.827 65.962 49.718 65.962 47.115 L 65.962 28.269 C 65.962 25.667 68.071 23.558 70.673 23.558 C 73.275 23.558 75.385 25.667 75.385 28.269 L 75.385 47.115 C 75.385 54.922 69.057 61.25 61.25 61.25 L 30.221 61.25 L 19.418 72.053 C 17.285 74.186 14.391 75.385 11.375 75.385 C 5.093 75.385 0 70.292 0 64.01 L 0 14.135 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(32.981 4.706)"><path d="M 75.385 14.135 C 75.385 6.328 69.057 0 61.25 0 L 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 47.115 C 0 54.922 6.328 61.25 14.135 61.25 L 45.164 61.25 L 55.967 72.053 C 58.1 74.186 60.993 75.385 64.01 75.385 C 70.292 75.385 75.385 70.292 75.385 64.01 L 75.385 14.135 Z M 61.25 9.423 C 63.852 9.423 65.962 11.533 65.962 14.135 L 65.962 64.01 C 65.962 65.088 65.088 65.962 64.01 65.962 C 63.492 65.962 62.996 65.756 62.63 65.39 L 50.447 53.207 C 49.564 52.324 48.365 51.827 47.115 51.827 L 14.135 51.827 C 11.532 51.827 9.423 49.718 9.423 47.115 L 9.423 14.135 C 9.423 11.533 11.532 9.423 14.135 9.423 L 61.25 9.423 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>FAQs</h3><p>every channel</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(4.71 36.001)"><path d="M 94.231 0.544 C 96.169 -0.481 98.609 -0.035 100.049 1.696 C 102.287 4.196 103.654 7.498 103.654 11.118 L 103.654 58.233 C 103.654 66.039 97.326 72.368 89.519 72.368 L 14.135 72.368 C 6.328 72.368 0 66.039 0 58.233 L 0 53.522 L 75.385 53.522 C 77.987 53.522 80.096 51.412 80.096 48.81 L 80.096 11.441 L 93.538 0.992 C 93.759 0.82 93.991 0.671 94.231 0.544 Z" fill="var(--icon-highlight)" fill-rule="nonzero"/></g><g transform="translate(7.223 4.713)"><path d="M 49.314 0 C 50.563 0 51.762 0.496 52.645 1.38 L 66.78 15.515 C 68.62 17.355 68.62 20.338 66.78 22.178 C 64.94 24.018 61.957 24.018 60.117 22.178 L 54.025 16.086 L 54.025 37.692 C 54.025 40.294 51.916 42.404 49.314 42.404 C 46.711 42.404 44.602 40.294 44.602 37.692 L 44.602 16.086 L 38.511 22.178 C 36.671 24.018 33.687 24.018 31.847 22.178 C 30.007 20.338 30.007 17.355 31.847 15.515 L 45.982 1.38 C 46.866 0.496 48.064 0 49.314 0 Z M 7.604 32.277 C 5.549 30.68 2.589 31.051 0.992 33.105 C -0.605 35.16 -0.234 38.12 1.82 39.717 L 40.637 69.893 C 45.741 73.862 52.888 73.862 57.992 69.893 L 96.808 39.717 C 98.862 38.12 99.233 35.16 97.636 33.105 C 96.039 31.051 93.079 30.68 91.024 32.277 L 52.207 62.455 C 50.505 63.778 48.122 63.777 46.42 62.454 L 7.604 32.277 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g><g transform="translate(4.71 32.983)"><path d="M 28.269 4.712 C 28.269 2.109 26.16 0 23.558 0 L 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 61.25 C 0 69.057 6.328 75.385 14.135 75.385 L 89.519 75.385 C 97.326 75.385 103.654 69.057 103.654 61.25 L 103.654 14.135 C 103.654 6.328 97.326 0 89.519 0 L 80.096 0 C 77.494 0 75.385 2.109 75.385 4.712 C 75.385 7.314 77.494 9.423 80.096 9.423 L 89.519 9.423 C 92.122 9.423 94.231 11.533 94.231 14.135 L 94.231 61.25 C 94.231 63.852 92.122 65.962 89.519 65.962 L 14.135 65.962 C 11.533 65.962 9.423 63.852 9.423 61.25 L 9.423 14.135 C 9.423 11.533 11.533 9.423 14.135 9.423 L 23.558 9.423 C 26.16 9.423 28.269 7.314 28.269 4.712 Z" fill="var(--icon-primary)" fill-rule="nonzero"/></g></svg><div><h3>Shipping updates</h3><p>tracking &amp; delays</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(27.468 4.706)"><path d="M 0 0.537 C 1.783 0.185 3.626 0 5.512 0 L 6.953 0 C 13.862 0 19.759 4.995 20.895 11.811 L 23.497 27.423 C 24.248 31.926 22.777 36.514 19.549 39.741 L 15.342 43.949 C 17.694 54.757 26.14 63.203 36.948 65.555 L 41.155 61.348 C 44.383 58.12 48.971 56.649 53.474 57.4 L 69.086 60.002 C 75.902 61.138 80.897 67.034 80.897 73.944 L 80.897 75.385 C 80.897 77.271 80.712 79.114 80.36 80.897 L 34.804 72.762 C 21.207 70.334 10.563 59.69 8.135 46.093 L 0 0.537 Z" fill="var(--icon-highlight)" fill-rule="nonzero"/></g><g transform="translate(4.712 4.706)"><path d="M 28.269 9.423 C 17.861 9.423 9.423 17.861 9.423 28.269 C 9.423 64.699 38.955 94.231 75.385 94.231 C 85.793 94.231 94.231 85.793 94.231 75.385 L 94.231 73.944 C 94.231 71.641 92.566 69.675 90.294 69.297 L 74.682 66.695 C 73.181 66.445 71.652 66.935 70.576 68.011 L 64.582 74.005 C 63.468 75.118 61.871 75.602 60.326 75.293 L 58.328 74.894 C 43.407 71.909 31.744 60.247 28.76 45.326 L 28.361 43.328 C 28.052 41.783 28.535 40.186 29.649 39.072 L 35.643 33.078 C 36.719 32.002 37.209 30.473 36.959 28.972 L 34.357 13.36 C 33.979 11.088 32.013 9.423 29.71 9.423 L 28.269 9.423 Z M 0 28.269 C 0 12.657 12.657 0 28.269 0 L 29.71 0 C 36.619 0 42.516 4.995 43.652 11.811 L 46.254 27.423 C 47.005 31.926 45.534 36.514 42.307 39.741 L 38.099 43.949 C 40.451 54.757 48.897 63.203 59.705 65.555 L 63.913 61.348 C 67.14 58.12 71.729 56.649 76.231 57.4 L 91.843 60.002 C 98.659 61.138 103.654 67.034 103.654 73.944 L 103.654 75.385 C 103.654 90.997 90.997 103.654 75.385 103.654 C 33.751 103.654 0 69.903 0 28.269 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(65.962 14.127)"><path d="M 16.086 23.558 L 31.601 8.043 C 33.441 6.203 33.441 3.22 31.601 1.38 C 29.761 -0.46 26.778 -0.46 24.938 1.38 L 9.423 16.895 L 9.423 9.423 C 9.423 6.821 7.314 4.712 4.712 4.712 C 2.109 4.712 0 6.821 0 9.423 L 0 28.269 C 0 30.871 2.109 32.981 4.712 32.981 L 23.558 32.981 C 26.16 32.981 28.269 30.871 28.269 28.269 C 28.269 25.667 26.16 23.558 23.558 23.558 L 16.086 23.558 Z" fill="var(--icon-accent)" fill-rule="nonzero"/></g></svg><div><h3>Supplier follow-ups</h3><p>chasing &amp; confirmations</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(13.094 13.104)"><path d="M 43.445 71.715 C 59.058 71.715 71.715 59.058 71.715 43.445 L 71.715 0 C 85.897 9.247 95.272 25.252 95.272 43.445 C 95.272 72.069 72.069 95.272 43.445 95.272 C 25.252 95.272 9.247 85.897 0 71.715 L 43.445 71.715 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(4.712 4.711)"><path d="M 51.827 9.423 C 28.408 9.423 9.423 28.408 9.423 51.827 C 9.423 75.246 28.408 94.231 51.827 94.231 C 75.246 94.231 94.231 75.246 94.231 51.827 C 94.231 28.408 75.246 9.423 51.827 9.423 Z M 0 51.827 C 0 23.204 23.204 0 51.827 0 C 80.45 0 103.654 23.204 103.654 51.827 C 103.654 80.45 80.45 103.654 51.827 103.654 C 23.204 103.654 0 80.45 0 51.827 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(32.981 37.688)"><path d="M 50.447 1.38 C 52.287 3.22 52.287 6.203 50.447 8.043 L 22.178 36.312 C 20.338 38.152 17.355 38.152 15.515 36.312 L 1.38 22.178 C -0.46 20.338 -0.46 17.355 1.38 15.515 C 3.22 13.675 6.203 13.675 8.043 15.515 L 18.846 26.318 L 43.784 1.38 C 45.624 -0.46 48.607 -0.46 50.447 1.38 Z" fill="var(--icon-accent)" fill-rule="evenodd"/></g></svg><div><h3>Order edits</h3><p>address &amp; item changes</p></div></div>
+      <div class="scope-cell reveal"><svg class="dsicon" viewBox="0 0 113.077 113.077" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(14.133 4.706)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 89.519 C 0 97.326 6.328 103.654 14.135 103.654 L 70.673 103.654 C 78.48 103.654 84.808 97.326 84.808 89.519 L 84.808 84.808 L 28.269 84.808 C 25.667 84.808 23.558 82.698 23.558 80.096 L 23.558 0 L 14.135 0 Z" fill="var(--icon-highlight)" fill-rule="evenodd"/></g><g transform="translate(14.133 4.706)"><path d="M 14.135 0 C 6.328 0 0 6.328 0 14.135 L 0 89.519 C 0 97.326 6.328 103.654 14.135 103.654 L 70.673 103.654 C 78.48 103.654 84.808 97.326 84.808 89.519 L 84.808 32.172 C 84.808 28.424 83.318 24.829 80.668 22.178 L 62.63 4.14 C 59.979 1.489 56.384 0 52.635 0 L 14.135 0 Z M 9.423 14.135 C 9.423 11.533 11.533 9.423 14.135 9.423 L 47.115 9.423 L 47.115 23.558 C 47.115 31.364 53.444 37.692 61.25 37.692 L 75.385 37.692 L 75.385 89.519 C 75.385 92.122 73.275 94.231 70.673 94.231 L 14.135 94.231 C 11.533 94.231 9.423 92.122 9.423 89.519 L 9.423 14.135 Z M 73.433 28.269 L 56.539 11.375 L 56.539 23.558 C 56.539 26.16 58.648 28.269 61.25 28.269 L 73.433 28.269 Z" fill="var(--icon-primary)" fill-rule="evenodd"/></g><g transform="translate(37.691 51.826)"><path d="M 23.558 4.712 C 23.558 2.109 21.448 0 18.846 0 C 16.244 0 14.135 2.109 14.135 4.712 L 14.135 14.135 L 4.712 14.135 C 2.109 14.135 0 16.244 0 18.846 C 0 21.448 2.109 23.558 4.712 23.558 L 14.135 23.558 L 14.135 32.981 C 14.135 35.583 16.244 37.692 18.846 37.692 C 21.448 37.692 23.558 35.583 23.558 32.981 L 23.558 23.558 L 32.981 23.558 C 35.583 23.558 37.692 21.448 37.692 18.846 C 37.692 16.244 35.583 14.135 32.981 14.135 L 23.558 14.135 L 23.558 4.712 Z" fill="var(--icon-accent)" fill-rule="nonzero"/></g></svg><div><h3>Reports</h3><p>daily digests</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="has-band pricing">
+  <div class="band-wrap"><div class="band">
+    <div class="pricing-inner">
+      <p class="eyebrow">Pricing</p>
+      <h2>Priced on outcomes, not seats</h2>
+      <div class="tier-grid">
+        <div class="tier reveal">
+          <h3>Starter</h3>
+          <p class="pos">Pay per resolved outcome</p>
+          <p>For stores testing Dessa on one workflow, e.g. returns only.</p>
+          <p class="price">From €0.-- per resolved conversation</p>
+          <ul>
+            <li>One workflow of your choice</li>
+            <li>Revenue attribution report, weekly</li>
+            <li>Approval rules you control</li>
+          </ul>
+          <!-- TODO: confirm final URL -->
+          <a class="btn btn-forest" href="/early-access" target="_top">Join early access</a>
+        </div>
+        <div class="tier reveal">
+          <h3>Growth</h3>
+          <p class="pos">Full operational coverage</p>
+          <p>Returns, pricing, stock and FAQs handled end to end.</p>
+          <p class="price">Custom, based on volume</p>
+          <ul>
+            <li>All workflows, all channels</li>
+            <li>Daily digest &amp; live attribution</li>
+            <li>Pricing &amp; stock decision rules</li>
+          </ul>
+          <!-- TODO: confirm final URL -->
+          <a class="btn btn-forest" href="/early-access" target="_top">Join early access</a>
+        </div>
+        <div class="tier reveal">
+          <h3>Enterprise</h3>
+          <p class="pos">Multi-store, custom SLAs</p>
+          <p>For operators running several storefronts or marketplaces.</p>
+          <p class="price">Talk to us</p>
+          <ul>
+            <li>Multi-store &amp; multi-market</li>
+            <li>Custom SLAs &amp; audit exports</li>
+            <li>Dedicated onboarding</li>
+          </ul>
+          <!-- TODO: confirm final URL -->
+          <a class="btn btn-ghost" href="/contact" target="_top">Talk to sales</a>
+        </div>
+      </div>
+      <p class="pricing-note">Dessa is priced on outcomes, not seats — you pay for work that got done, not for logins.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="voices half-bottom">
+  <div class="container">
+    <p class="eyebrow">Early access operators</p>
+    <h2>What owners say</h2>
+    <div class="quote-grid">
+      <div class="quote reveal"><span class="tag">Returns</span><blockquote>I stopped opening the returns inbox in week two. I check the Friday digest and that's it.</blockquote><cite>Marta K. — skincare brand, Rotterdam</cite></div>
+      <div class="quote reveal"><span class="tag">Pricing</span><blockquote>It caught a competitor undercutting our top SKU at 2 a.m. and had a rule-compliant price live before breakfast.</blockquote><cite>Ben O. — electronics reseller, Dublin</cite></div>
+      <div class="quote reveal"><span class="tag">Stock</span><blockquote>We oversold every drop before Dessa. The last three drops: zero oversells.</blockquote><cite>Yara S. — streetwear label, Antwerp</cite></div>
+      <div class="quote reveal"><span class="tag">FAQs</span><blockquote>Customers get answers at 23:40 on a Sunday. I'm asleep. That's the whole point.</blockquote><cite>Nico P. — homeware store, Lisbon</cite></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq half-top half-bottom">
+  <div class="container">
+    <p class="eyebrow">Questions</p>
+    <h2>Before you ask</h2>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">What is Dessa?</button><div class="faq-a"><p>An AI agent for eCommerce. It resolves returns, pricing, stock, upsells and FAQs inside the systems you already run, learns your business logic, and reports the revenue behind every decision it makes.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">How is Dessa priced?</button><div class="faq-a"><p>On outcomes. You pay per resolved conversation or per workflow covered — never per seat or per login. Early access pricing is confirmed with you before anything is billed.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">Does Dessa replace my support team?</button><div class="faq-a"><p>No. It absorbs the routine volume — the 96% that never needed a human — so the people you have work the cases that do. Anything outside its confidence threshold is handed over with full context.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">What systems does Dessa connect to?</button><div class="faq-a"><p>Shopify and the major EU marketplaces, your inbox, and helpdesks like Gorgias and Zendesk. Payments context comes from Klarna and Stripe, carrier tracking from DHL and PostNL. No replatform, no migration.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">How long does setup take?</button><div class="faq-a"><p>Connection takes under 30 minutes. Dessa then studies your catalogue, policies and past conversations for a few days before it starts resolving on its own — you set the moment it goes live.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">Can I control what Dessa decides on its own?</button><div class="faq-a"><p>Yes, per workflow. You set approval rules — refund ceilings, price floors, stock thresholds. Dessa acts inside them and asks outside them. You can tighten or loosen the rules at any time.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">How does Dessa handle mistakes or edge cases?</button><div class="faq-a"><p>Every action is logged and reversible where the underlying system allows it. Low-confidence cases are escalated to you with the full thread, and corrections feed back into how it decides next time.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">Is my data secure?</button><div class="faq-a"><p>Data is processed and stored within the EU, encrypted in transit and at rest, and never used to train models shared with other customers. Dessa is built GDPR-first: data processing agreements, right-to-erasure support and audit exports are standard, not add-ons.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">Do I still need a human in the loop?</button><div class="faq-a"><p>For the decisions you choose, yes — that's what approval rules are for. Many operators start with everything gated, then hand over workflow by workflow as the audit log earns their trust.</p></div></div>
+      <div class="faq-item"><button class="faq-q" aria-expanded="false">What happens during the early access period?</button><div class="faq-a"><p>You run Dessa on real volume with hands-on onboarding, weekly attribution reviews and direct access to the team. In return we ask for honest feedback. 25 spots total; 6 are currently onboarding.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="has-band final">
+  <div class="container"><div class="band on-dark">
+    <h2>Give your attention back.</h2>
+    <p class="sub">Tell Dessa what should stop reaching you — it resolves the rest. Limited early access while we validate results with a small group of eCommerce operators.</p>
+    <!-- TODO: confirm final URL -->
+    <a class="btn btn-cream" href="/early-access" target="_top">Join early access</a>
+    <p class="note">Currently onboarding toward 6 of 25 early access spots.</p>
+  </div></div>
+</section>
+
+<!-- Floating CTA -->
+<!-- TODO: confirm final URL -->
+<a class="btn btn-forest float-cta" id="floatCta" href="/early-access" target="_top">Join early access</a>
+
+<script>
+// duplicate marquee track for seamless loop
+(function(){
+  var t = document.getElementById('receiptTrack');
+  t.innerHTML += t.innerHTML;
+})();
+
+// blob time-of-day cycle
+(function(){
+  var stages = [
+    {label:'Morning — workload intake', scale:1.04, sat:.8,  bright:1.08},
+    {label:'Midday — actively deciding', scale:.98,  sat:1,   bright:1},
+    {label:'Evening — value settled',    scale:.9,   sat:1.2, bright:.92}
+  ];
+  var i = 0, label = document.getElementById('blobLabel');
+  setInterval(function(){ i = (i+1)%stages.length; label.textContent = stages[i].label; }, 6000);
+})();
+
+// reveal on scroll
+(function(){
+  if (!('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in');}); return; }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(e){ io.observe(e); });
+})();
+
+// count-up
+(function(){
+  var done = new WeakSet();
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting || done.has(e.target)) return;
+      done.add(e.target);
+      var el = e.target, end = parseFloat(el.dataset.count), pre = el.dataset.prefix||'', suf = el.dataset.suffix||'';
+      var dec = (String(el.dataset.count).split('.')[1]||'').length;
+      var t0 = null;
+      function step(ts){
+        if(!t0) t0 = ts;
+        var p = Math.min((ts-t0)/1200, 1);
+        var v = end * (1 - Math.pow(1-p, 3));
+        el.textContent = pre + v.toFixed(dec) + suf;
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }, {threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(function(e){ io.observe(e); });
+})();
+
+// FAQ accordion — one open at a time
+(function(){
+  var items = Array.prototype.slice.call(document.querySelectorAll('.faq-item'));
+  items.forEach(function(item){
+    var q = item.querySelector('.faq-q'), a = item.querySelector('.faq-a');
+    q.addEventListener('click', function(){
+      var open = item.classList.contains('open');
+      items.forEach(function(it){
+        it.classList.remove('open');
+        it.querySelector('.faq-q').setAttribute('aria-expanded','false');
+        it.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if(!open){
+        item.classList.add('open');
+        q.setAttribute('aria-expanded','true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+})();
+
+// floating CTA after hero
+(function(){
+  var hero = document.querySelector('.hero'), cta = document.getElementById('floatCta');
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ cta.classList.toggle('show', !e.isIntersecting); });
+  }, {threshold:.05});
+  io.observe(hero);
+})();
+
+// embed height reporting
+function sendHeight(){ window.parent.postMessage({type:'resize', height:document.body.scrollHeight}, '*'); }
+window.addEventListener('load', sendHeight);
+window.addEventListener('resize', sendHeight);
+new ResizeObserver(sendHeight).observe(document.body);
+</script>
+</body>
+</html>
